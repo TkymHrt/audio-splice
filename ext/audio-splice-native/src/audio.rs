@@ -56,7 +56,7 @@ pub fn decode(path: String) -> Result<Arc<Track>, String> {
     let mut hash = crc32fast::Hasher::new();
     for chunk in pcm.chunks(2048) {
         let mut bytes = [0; 4096];
-        for (s, b) in chunk.iter().zip(bytes.chunks_exact_mut(2)) {
+        for (s, b) in chunk.iter().zip(bytes.as_chunks_mut::<2>().0) {
             b.copy_from_slice(&s.to_le_bytes())
         }
         hash.update(&bytes[..chunk.len() * 2]);

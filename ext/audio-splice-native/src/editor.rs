@@ -12,11 +12,13 @@ pub struct Session {
     pub clips: Vec<Clip>,
 }
 
+/// Local recordings for the open project. All clip positions count 48 kHz stereo frames.
 #[module]
 pub struct Audio;
 
 #[module]
 impl Audio {
+    /// Appends in input order. A failed batch leaves the existing library intact.
     pub async fn import_files(paths: Vec<String>) -> Result<Vec<Recording>, String> {
         let added = blocking(move || paths.into_iter().map(decode).collect::<Result<Vec<_>, _>>())
             .await
@@ -26,6 +28,7 @@ impl Audio {
         Ok(sources)
     }
 
+    /// Replaces the library only after every recording and clip has been checked.
     pub async fn open(path: String) -> Result<Session, String> {
         let (bank, clips) = blocking(move || project::load(Path::new(&path)))
             .await
@@ -35,11 +38,13 @@ impl Audio {
         Ok(Session { sources, clips })
     }
 
+    /// Stops playback and releases recordings, invalidating all source indices.
     pub fn clear() {
         playback::stop();
         BANK.set(Vec::new());
     }
 
+    /// Saves references to the original recordings and the ordered clip list.
     pub async fn save(path: String, clips: Vec<Clip>) -> Result<(), String> {
         let bank = BANK.with_borrow(Clone::clone);
         blocking(move || project::save(Path::new(&path), &bank, &clips))
@@ -47,6 +52,7 @@ impl Audio {
             .map_err(|e| e.to_string())?
     }
 
+    /// Writes one 16-bit stereo WAV without modifying a source file.
     pub async fn export_wav(path: String, clips: Vec<Clip>) -> Result<(), String> {
         let bank = BANK.with_borrow(Clone::clone);
         blocking(move || project::export(Path::new(&path), &bank, &clips))
@@ -54,6 +60,7 @@ impl Audio {
             .map_err(|e| e.to_string())?
     }
 
+    /// Returns normalized absolute peaks across both channels, up to 8192 bins.
     pub fn peaks(clip: Clip, bins: u32) -> Result<Vec<f64>, String> {
         BANK.with_borrow(|bank| {
             let segments = sequence(bank, std::slice::from_ref(&clip))?;
@@ -65,14 +72,18 @@ impl Audio {
         })
     }
 
+    /// Replaces any current preview with these clips in order.
     pub fn play(clips: Vec<Clip>) -> Result<(), String> {
         let parts = BANK.with_borrow(|bank| sequence(bank, &clips))?;
         playback::play(parts)
     }
 
+    /// Seconds into the entire preview, or -1 when idle.
     pub fn position() -> f64 {
         playback::position()
     }
+
+    /// Releases the playback device, including after natural completion.
     pub fn stop() {
         playback::stop()
     }

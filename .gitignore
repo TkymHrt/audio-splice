@@ -2,6 +2,7 @@
 target/
 .agents/
 .audit/
+.yomiyasu/
 *.material.txt
 *.splice
 dist/
