@@ -1,0 +1,48 @@
+{
+  "name": "Audio Splice",
+  "cssVars": {
+    "theme": { "radius": "8px" },
+    "light": {
+      "background": "#f4f6f8",
+      "foreground": "#172129",
+      "card": "#ffffff",
+      "muted": "#e8edf1",
+      "muted-foreground": "#526270",
+      "border": "#d8e0e5",
+      "primary": "#00765f",
+      "primary-foreground": "#ffffff",
+      "accent": "#d9f4ed",
+      "accent-foreground": "#00654e",
+      "destructive": "#b32943",
+      "track-a": "#00866d",
+      "track-b": "#3768ca",
+      "track-c": "#b35619",
+      "track-d": "#8554bf",
+      "track-e": "#b93372",
+      "playhead": "#cf4332",
+      "selection": "#cdeee6",
+      "grid": "#e3e8eb"
+    },
+    "dark": {
+      "background": "#13161b",
+      "foreground": "#eef2f5",
+      "card": "#1b2027",
+      "muted": "#292f39",
+      "muted-foreground": "#a4afbf",
+      "border": "#343c47",
+      "primary": "#68e6bc",
+      "primary-foreground": "#062e26",
+      "accent": "#173d37",
+      "accent-foreground": "#88f4cd",
+      "destructive": "#ff879a",
+      "track-a": "#5fdfb9",
+      "track-b": "#82acff",
+      "track-c": "#f7ac69",
+      "track-d": "#c6a0ff",
+      "track-e": "#ff94c0",
+      "playhead": "#ff836f",
+      "selection": "#225046",
+      "grid": "#2a313b"
+    }
+  }
+}
