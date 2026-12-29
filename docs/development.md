@@ -59,9 +59,12 @@ Get-FileHash before.wav, after.wav
 | [src/ui](../src/ui) | 波形、素材一覧、書き出し順、共通の操作部品 |
 | [src/edit.ts](../src/edit.ts) | 区間の計算、並べ替え、操作履歴 |
 | [src/editor.ts](../src/editor.ts) | 選択、試聴、保存、ショートカット |
-| [ext/audio-splice-native/src](../ext/audio-splice-native/src) | デコード、波形の集計、再生、プロジェクトの検査、WAV出力 |
+| [ext/audio-splice-native/src](../ext/audio-splice-native/src) | デコード、波形の集計、再生、プロジェクトの検査 |
+| [encode.rs](../ext/audio-splice-native/src/encode.rs) | WAV（hound）、FLAC（rusty_flac）、MP3（rusty_mp3）の書き出し |
 
 音声は読み込み時に48 kHz、16 bit、ステレオのPCMに変換し、メモリに保持します。各クリップは元音声の番号と開始・終了フレームを参照します。開始フレームを含み、終了フレームを含みません。試聴と書き出しで同じ区間を参照するため、分割してそのままつなぎ直しても境界のフレームは重複しません。
+
+書き出す前に、選んだ形式と保存先の拡張子が一致することを確認します。クリップの境界をまたいで同じエンコーダーに音声を渡し、処理が完了してから一時ファイルを保存先に移します。MP3は192 kbps固定です。出力形式はアプリの起動時にWAVに戻ります。
 
 `.splice` はバージョン番号を持つJSONです。各録音の絶対パス、ファイル名、フレーム数、変換後のPCMのCRC32とクリップの配列を保存します。読み込み時に元音声を照合し、すべての区間を検査してから編集中のプロジェクトを置き換えます。
 

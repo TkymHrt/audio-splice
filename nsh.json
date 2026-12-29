@@ -1,10 +1,10 @@
 {
   "name": "Audio Splice",
   "id": "io.github.tkymhrt.audiosplice",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "theme": "theme.json",
   "icon": "icon.svg",
-  "build": 1,
+  "build": 2,
   "dependencies": {
     "audio-splice-native": {
       "path": "ext/audio-splice-native"

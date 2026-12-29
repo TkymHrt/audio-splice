@@ -61,7 +61,7 @@ fn joins_nonadjacent_audio_and_reopens_without_changing_samples() {
     save(&project, &bank, &clips).unwrap();
     let (restored, clips) = load(&project).unwrap();
     let output = tmp.path().join("result.wav");
-    export(&output, &restored, &clips).unwrap();
+    export(&output, &restored, &clips, "wav").unwrap();
     let mut file = hound::WavReader::open(output).unwrap();
     assert_eq!(file.spec().channels, 2);
     assert_eq!(file.spec().sample_rate, 48000);
@@ -71,7 +71,7 @@ fn joins_nonadjacent_audio_and_reopens_without_changing_samples() {
             .collect::<Vec<_>>(),
         [24, 24, 25, 25, 70, 70, 70, 70, 70, 70, 70, 70, 21, 21]
     );
-    assert!(export(Path::new(&first), &bank, &clips).is_err());
+    assert!(export(Path::new(&first), &bank, &clips, "wav").is_err());
     assert_eq!(hound::WavReader::open(first).unwrap().duration(), 5);
     fixture(tmp.path(), "声.wav", 48000, &[1, 2, 3, 4, 5]);
     assert!(load(&project).is_err());
@@ -100,7 +100,73 @@ fn invalid_cut_keeps_previous_output() {
             end: 1,
         },
     ] {
-        assert!(export(&path, &bank, &[clip]).is_err());
+        assert!(export(&path, &bank, &[clip], "wav").is_err());
     }
     assert_eq!(std::fs::read(&path).unwrap(), b"keep");
+}
+
+#[test]
+fn export_formats_preserve_order_length_and_originals() {
+    let tmp = tempfile::tempdir().unwrap();
+    let samples: Vec<i16> = (0..48000)
+        .map(|i| {
+            if i < 24000 {
+                0
+            } else {
+                ((i as f64 * 0.08).sin() * 12000.0) as i16
+            }
+        })
+        .collect();
+    let bank = vec![decode(fixture(tmp.path(), "音声.wav", 48000, &samples)).unwrap()];
+    let clips = [
+        Clip {
+            source: 0,
+            start: 24000,
+            end: 45321,
+        },
+        Clip {
+            source: 0,
+            start: 0,
+            end: 20123,
+        },
+    ];
+    let expected: Vec<i16> = clips
+        .iter()
+        .flat_map(|c| {
+            samples[c.start as usize..c.end as usize]
+                .iter()
+                .flat_map(|&s| [s, s])
+        })
+        .collect();
+    for format in ["wav", "flac", "mp3"] {
+        let path = tmp.path().join(format!("出力.{}", format.to_uppercase()));
+        export(&path, &bank, &clips, format).unwrap();
+        let decoded = decode(path.to_str().unwrap().to_owned()).unwrap();
+        assert_eq!(decoded.pcm.len(), expected.len(), "{format} frame count");
+        if format == "mp3" {
+            let mse = decoded
+                .pcm
+                .iter()
+                .zip(&expected)
+                .map(|(&a, &b)| (f64::from(a) - f64::from(b)).powi(2))
+                .sum::<f64>()
+                / expected.len() as f64;
+            assert!(
+                mse.sqrt() < 1200.0,
+                "unexpected MP3 sample error {}",
+                mse.sqrt()
+            );
+        } else {
+            assert!(decoded.pcm == expected);
+        }
+        let original = std::fs::read(&path).unwrap();
+        assert!(export(&path, &[decoded], &clips[1..], format).is_err());
+        assert!(export(&path, &bank, &[], format).is_err());
+        let mismatch = if format == "wav" { "flac" } else { "wav" };
+        assert!(export(&path, &bank, &clips, mismatch).is_err());
+        assert_eq!(std::fs::read(&path).unwrap(), original);
+    }
+    let unsupported = tmp.path().join("output.aac");
+    assert!(export(&unsupported, &bank, &clips, "aac").is_err());
+    assert!(!unsupported.exists());
 }

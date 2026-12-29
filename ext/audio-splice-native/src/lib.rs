@@ -2,6 +2,7 @@ use nsh_core::prelude::*;
 use serde::{Deserialize, Serialize};
 mod audio;
 mod editor;
+mod encode;
 mod playback;
 mod project;
 #[cfg(test)]

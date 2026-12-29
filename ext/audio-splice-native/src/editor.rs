@@ -52,10 +52,14 @@ impl Audio {
             .map_err(|e| e.to_string())?
     }
 
-    /// Writes one 16-bit stereo WAV without modifying a source file.
-    pub async fn export_wav(path: String, clips: Vec<Clip>) -> Result<(), String> {
+    /// Writes the ordered clips as WAV, FLAC or MP3 without modifying any source.
+    pub async fn export_audio(
+        path: String,
+        clips: Vec<Clip>,
+        format: String,
+    ) -> Result<(), String> {
         let bank = BANK.with_borrow(Clone::clone);
-        blocking(move || project::export(Path::new(&path), &bank, &clips))
+        blocking(move || project::export(Path::new(&path), &bank, &clips, &format))
             .await
             .map_err(|e| e.to_string())?
     }

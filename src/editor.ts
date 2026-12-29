@@ -25,7 +25,14 @@ const audioFilter = [
 ];
 const filename = (path: string) => path.split(/[\\/]/).pop() ?? path;
 
+export const outputFormats = [
+  { value: "wav", title: "WAV", detail: "非圧縮", quality: "16 bit" },
+  { value: "flac", title: "FLAC", detail: "可逆圧縮", quality: "16 bit" },
+  { value: "mp3", title: "MP3", detail: "192 kbps", quality: "192 kbps" },
+];
+
 export function createEditor() {
+  const output = signal(outputFormats[0]);
   const sources = signal<Recording[]>([]);
   const source = signal(0);
   const clips = signal<Clip[]>([]);
@@ -383,15 +390,16 @@ export function createEditor() {
       message.set(filename(target) + " を保存しました");
     });
   }
-  function exportWav() {
+  function exportAudio() {
     if (!clips().length) return;
-    return run("WAVを書き出しています", async () => {
+    const { title: name, value: extension } = output();
+    return run(name + "を書き出しています", async () => {
       const target = await FileDialog.saveFile({
-        fileName: title() + ".wav",
-        filters: [{ name: "WAV", extensions: ["wav"] }],
+        fileName: title() + "." + extension,
+        filters: [{ name, extensions: [extension] }],
       });
       if (!target) return;
-      await Audio.exportWav(target, clips());
+      await Audio.exportAudio(target, clips(), extension);
       message.set(filename(target) + " を書き出しました");
     });
   }
@@ -406,7 +414,7 @@ export function createEditor() {
       "mod+s": () => save(),
       "mod+shift+s": () => save(true),
       "mod+i": () => importAudio(),
-      "mod+e": exportWav,
+      "mod+e": exportAudio,
       "mod+z": () => undo(),
       "mod+y": () => undo(true),
       "mod+shift+z": () => undo(true),
@@ -481,7 +489,8 @@ export function createEditor() {
     open,
     importAudio,
     save,
-    exportWav,
+    output,
+    exportAudio,
     close,
   };
 }

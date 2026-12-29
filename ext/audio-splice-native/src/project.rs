@@ -2,7 +2,7 @@ use super::{Clip, Recording, audio::*};
 use serde::{Deserialize, Serialize};
 use std::{
     fs::{self, File},
-    io::{BufWriter, Write},
+    io::Write,
     path::Path,
     sync::Arc,
 };
@@ -86,31 +86,17 @@ pub fn save(path: &Path, bank: &[Arc<Track>], clips: &[Clip]) -> Result<(), Stri
     })
 }
 
-pub fn export(path: &Path, bank: &[Arc<Track>], clips: &[Clip]) -> Result<(), String> {
+pub fn export(
+    path: &Path,
+    bank: &[Arc<Track>],
+    clips: &[Clip],
+    format: &str,
+) -> Result<(), String> {
     let parts = sequence(bank, clips)?;
-    let size = parts
-        .iter()
-        .map(|part| part.samples().len() as u64 * 2)
-        .sum::<u64>();
-    if size == 0 || size > u64::from(u32::MAX) - 44 {
-        return Err("WAVの長さは0秒より長く4 GiB未満にしてください".into());
+    if parts.is_empty() {
+        return Err("書き出すクリップがありません".into());
     }
-    write_file(path, bank, "wav", move |file| {
-        let mut writer = hound::WavWriter::new(
-            BufWriter::new(file),
-            hound::WavSpec {
-                channels: 2,
-                sample_rate: RATE,
-                bits_per_sample: 16,
-                sample_format: hound::SampleFormat::Int,
-            },
-        )
-        .map_err(|e| e.to_string())?;
-        for part in parts {
-            for s in part.samples() {
-                writer.write_sample(*s).map_err(|e| e.to_string())?
-            }
-        }
-        writer.finalize().map_err(|e| e.to_string())
+    write_file(path, bank, format, |file| {
+        super::encode::write(file, &parts, format).map_err(|e| e.to_string())
     })
 }

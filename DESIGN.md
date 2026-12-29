@@ -12,3 +12,4 @@ Use semantic colors in theme.json. Background separates the library from the wor
 - Waveform selection and the playhead follow the pointer and audio clock directly. Do not ease time positions.
 - Dragging a clip highlights its destination. Order changes on drop.
 - During file operations show the task in the status bar. No looping decorative motion.
+- The output format picker sits beside Export. Its menu opens from the trigger, highlights the active row and reflects selection in the footer immediately. Honor reduced motion.

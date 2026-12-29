@@ -13,6 +13,7 @@ import { Action, Divider, Hint, Icon } from "./src/ui/controls";
 import { Library, Welcome } from "./src/ui/library";
 import { Waveform } from "./src/ui/waveform";
 import { Timeline } from "./src/ui/timeline";
+import { ExportControls } from "./src/ui/output";
 
 function App() {
   const ed = createEditor();
@@ -80,13 +81,7 @@ function App() {
               disabled={!ed.sources().length}
               run={() => ed.save()}
             />
-            <Action
-              label="WAV 書き出し"
-              tone="primary"
-              icon="export"
-              disabled={!ed.clips().length}
-              run={ed.exportWav}
-            />
+            <ExportControls ed={ed} />
             <Action
               compact
               label="配色を切り替え"
@@ -125,7 +120,9 @@ function App() {
                     "Space  試聴     Shift + Space  通して再生     Enter  追加     S  分割"}
               </Text>
             </View>
-            <Hint text="WAV   /   48 kHz   /   16 bit   /   Stereo" />
+            <Hint
+              text={`${ed.output().title}   /   48 kHz   /   ${ed.output().quality}   /   Stereo`}
+            />
           </View>
         </View>
       )}
